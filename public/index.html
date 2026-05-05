@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Capstone Recruitment Board</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:    #185FA5;
+      --blue-lt: #E6F1FB;
+      --blue-dk: #0C447C;
+      --teal-lt: #E1F5EE;
+      --teal-dk: #085041;
+      --gray-lt: #F1EFE8;
+      --gray-dk: #444441;
+      --border:  rgba(0,0,0,0.10);
+      --surface: #F7F7F5;
+      --card:    #FFFFFF;
+      --text:    #1A1A1A;
+      --muted:   #666660;
+      --hint:    #999994;
+      --radius:  10px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --blue:    #378ADD;
+        --blue-lt: #0C447C;
+        --blue-dk: #B5D4F4;
+        --teal-lt: #085041;
+        --teal-dk: #9FE1CB;
+        --gray-lt: #2C2C2A;
+        --gray-dk: #D3D1C7;
+        --border:  rgba(255,255,255,0.10);
+        --surface: #1A1A18;
+        --card:    #242422;
+        --text:    #F0EFE8;
+        --muted:   #AAAAAA;
+        --hint:    #777772;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 0.5px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo { font-size: 16px; font-weight: 600; color: var(--text); }
+    .logo span { color: var(--blue); }
+
+    main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+    .page-title { font-size: 26px; font-weight: 600; margin-bottom: 4px; }
+    .page-sub { font-size: 14px; color: var(--muted); margin-bottom: 2rem; }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    input[type="text"], input[type="email"], textarea, select {
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+      color: var(--text);
+      font-family: inherit;
+      outline: none;
+      transition: border-color .15s;
+    }
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    textarea:focus,
+    select:focus { border-color: var(--blue); }
+    input[type="text"]::placeholder,
+    input[type="email"]::placeholder,
+    textarea::placeholder { color: var(--hint); }
+
+    .search { flex: 1; min-width: 200px; }
+
+    button {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 0.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background .15s, transform .1s;
+      white-space: nowrap;
+    }
+    button:hover { background: var(--surface); }
+    button:active { transform: scale(0.98); }
+    button.primary {
+      background: var(--blue);
+      color: #fff;
+      border-color: transparent;
+      font-weight: 500;
+    }
+    button.primary:hover { background: var(--blue-dk); }
+    button.danger { color: #A32D2D; }
+    button.small { padding: 4px 12px; font-size: 12px; }
+
+    .skill-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.5rem; }
+    .sf {
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 0.5px solid var(--border);
+      font-size: 12px;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all .15s;
+    }
+    .sf.on {
+      background: var(--blue-lt);
+      color: var(--blue-dk);
+      border-color: transparent;
+      font-weight: 500;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+      margin-bottom: 2.5rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color .15s;
+    }
+    .card:hover { border-color: rgba(24,95,165,0.3); }
+
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { font-size: 15px; font-weight: 600; line-height: 1.3; }
+    .badge {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-weight: 500;
+    }
+    .badge-open { background: var(--teal-lt); color: var(--teal-dk); }
+    .badge-full { background: var(--gray-lt); color: var(--gray-dk); }
+
+    .card-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .card-meta { font-size: 12px; color: var(--hint); }
+
+    .skills { display: flex; flex-wrap: wrap; gap: 5px; }
+    .skill {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 20px;
+      background: var(--surface);
+      color: var(--muted);
+      border: 0.5px solid var(--border);
+    }
+    .skill.match {
+      background: var(--blue-lt);
+      color: var(--blue-dk);
+      border-color: transparent;
+      font-weight: 500;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--hint);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: 5px;
+    }
+
+    .contact-link { font-size: 12px; color: var(--blue); text-decoration: none; }
+    .contact-link:hover { text-decoration: underline; }
+
+    .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 2px; }
+
+    .divider { height: 0.5px; background: var(--border); margin: 2rem 0; }
+
+    .form-panel {
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .form-panel.open { display: flex; }
+    .form-panel h3 { font-size: 16px; font-weight: 600; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 500px) { .form-row { grid-template-columns: 1fr; } }
+
+    .form-field { display: flex; flex-direction: column; gap: 5px; }
+    .form-field label { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .form-field input, .form-field textarea, .form-field select { width: 100%; }
+    textarea { resize: vertical; min-height: 72px; }
+
+    .skill-picker { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+    .sp-tag {
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 0.5px solid var(--border);
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all .15s;
+    }
+    .sp-tag.sel {
+      background: var(--blue-lt);
+      color: var(--blue-dk);
+      border-color: transparent;
+      font-weight: 500;
+    }
+
+    .btn-row { display: flex; gap: 8px; justify-content: flex-end; }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .section-header h2 { font-size: 20px; font-weight: 600; }
+    .section-header p { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+    .looker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .looker-card {
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--blue-lt);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 600;
+      color: var(--blue-dk);
+      flex-shrink: 0;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--hint);
+      font-size: 14px;
+      grid-column: 1 / -1;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: #1A1A1A;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      opacity: 0;
+      transition: opacity .2s;
+      z-index: 999;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+
+    .loading { text-align: center; padding: 3rem; color: var(--hint); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Capstone <span>Board</span></div>
+  <div style="font-size:13px;color:var(--hint)">Engineering recruitment</div>
+</header>
+
+<main>
+  <div class="page-title">Project recruitment board</div>
+  <div class="page-sub">Post your project · find teammates · get recruited</div>
+
+  <!-- ── Projects section ── -->
+  <div class="section-header">
+    <div>
+      <h2>Projects looking for members</h2>
+      <p>Browse open capstone projects and reach out to join</p>
+    </div>
+    <button class="primary" id="post-btn" onclick="toggleForm('project-form', 'post-btn', '+ Post a project', initProjectForm)">+ Post a project</button>
+  </div>
+
+  <div class="form-panel" id="project-form">
+    <h3>Post your project</h3>
+    <div class="form-row">
+      <div class="form-field">
+        <label>Project name *</label>
+        <input type="text" id="f-title" placeholder="e.g. VeloTrace GPS Tracker">
+      </div>
+      <div class="form-field">
+        <label>Your name(s) *</label>
+        <input type="text" id="f-members" placeholder="e.g. Alex, Jordan">
+      </div>
+    </div>
+    <div class="form-field">
+      <label>Short description</label>
+      <textarea id="f-desc" placeholder="What does your project do and why is it interesting?"></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label>Contact (email)</label>
+        <input type="email" id="f-contact" placeholder="e.g. alex@ucalgary.ca">
+      </div>
+      <div class="form-field">
+        <label>Spots available</label>
+        <select id="f-spots">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="Open" selected>Open / flexible</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-field">
+      <label>Skills you're looking for</label>
+      <div class="skill-picker" id="project-skill-picker"></div>
+    </div>
+    <div class="btn-row">
+      <button onclick="toggleForm('project-form','post-btn','+ Post a project')">Cancel</button>
+      <button class="primary" onclick="submitProject()">Post project</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <input class="search" type="text" id="search" placeholder="Search projects or skills..." oninput="renderProjects()">
+    <select id="filter-status" onchange="renderProjects()">
+      <option value="all">All projects</option>
+      <option value="open">Open spots only</option>
+      <option value="full">Full teams</option>
+    </select>
+  </div>
+
+  <div class="skill-filters" id="skill-filters"></div>
+
+  <div class="grid" id="project-grid">
+    <div class="loading">Loading projects…</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ── Lookers section ── -->
+  <div class="section-header">
+    <div>
+      <h2>Looking for a group</h2>
+      <p>Students open to joining any project — reach out if their skills fit</p>
+    </div>
+    <button class="primary" id="looker-btn" onclick="toggleForm('looker-form','looker-btn','+ I\'m looking for a group', initLookerForm)">+ I'm looking for a group</button>
+  </div>
+
+  <div class="form-panel" id="looker-form">
+    <h3>Add yourself as available</h3>
+    <div class="form-row">
+      <div class="form-field">
+        <label>Your name *</label>
+        <input type="text" id="lf-name" placeholder="e.g. Sam Chen">
+      </div>
+      <div class="form-field">
+        <label>Contact (email)</label>
+        <input type="email" id="lf-contact" placeholder="e.g. sam@ucalgary.ca">
+      </div>
+    </div>
+    <div class="form-field">
+      <label>Your skills</label>
+      <div class="skill-picker" id="looker-skill-picker"></div>
+    </div>
+    <div class="form-field">
+      <label>Quick bio (optional)</label>
+      <input type="text" id="lf-bio" placeholder="e.g. 3rd year EE, strong in embedded C and PCB layout">
+    </div>
+    <div class="btn-row">
+      <button onclick="toggleForm('looker-form','looker-btn','+ I\'m looking for a group')">Cancel</button>
+      <button class="primary" onclick="submitLooker()">Add me</button>
+    </div>
+  </div>
+
+  <div class="looker-grid" id="looker-grid">
+    <div class="loading">Loading…</div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ALL_SKILLS = [
+  'Embedded C','Python','React Native','PCB design','3D printing',
+  'Cloud/AWS','Firmware','App dev','Machine learning','CAD',
+  'Power electronics','UI/UX','Data analysis','Mechanical eng',
+  'Networking','Web dev','Hardware testing','Project management'
+];
+
+let projects = [];
+let lookers = [];
+let activeSkillFilters = new Set();
+let projectSkills = new Set();
+let lookerSkills = new Set();
+
+// ── Toast ──────────────────────────────────────────────────────────────────
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ── Form toggle ─────────────────────────────────────────────────────────────
+
+function toggleForm(formId, btnId, defaultLabel, initFn) {
+  const form = document.getElementById(formId);
+  const btn = document.getElementById(btnId);
+  const isOpen = form.classList.toggle('open');
+  btn.textContent = isOpen ? '✕ Close' : defaultLabel;
+  if (isOpen && initFn) initFn();
+}
+
+// ── Skill pickers ───────────────────────────────────────────────────────────
+
+function buildSkillPicker(containerId, set) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = '';
+  ALL_SKILLS.forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'sp-tag' + (set.has(s) ? ' sel' : '');
+    b.textContent = s;
+    b.onclick = () => { set.has(s) ? set.delete(s) : set.add(s); buildSkillPicker(containerId, set); };
+    el.appendChild(b);
+  });
+}
+
+function initProjectForm() { buildSkillPicker('project-skill-picker', projectSkills); }
+function initLookerForm() { buildSkillPicker('looker-skill-picker', lookerSkills); }
+
+// ── API helpers ─────────────────────────────────────────────────────────────
+
+async function api(path, options = {}) {
+  const res = await fetch(path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...options
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+// ── Load data ───────────────────────────────────────────────────────────────
+
+async function loadAll() {
+  try {
+    [projects, lookers] = await Promise.all([
+      api('/api/projects'),
+      api('/api/lookers')
+    ]);
+    renderProjects();
+    renderLookers();
+  } catch (e) {
+    document.getElementById('project-grid').innerHTML = '<div class="empty">Could not load data. Is the server running?</div>';
+  }
+}
+
+// ── Projects ────────────────────────────────────────────────────────────────
+
+function renderSkillFilters() {
+  const allSkills = new Set(projects.flatMap(p => p.skills));
+  const el = document.getElementById('skill-filters');
+  el.innerHTML = '';
+  if (!allSkills.size) return;
+  allSkills.forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'sf' + (activeSkillFilters.has(s) ? ' on' : '');
+    b.textContent = s;
+    b.onclick = () => {
+      activeSkillFilters.has(s) ? activeSkillFilters.delete(s) : activeSkillFilters.add(s);
+      renderProjects();
+    };
+    el.appendChild(b);
+  });
+}
+
+function renderProjects() {
+  renderSkillFilters();
+  const q = document.getElementById('search').value.toLowerCase();
+  const st = document.getElementById('filter-status').value;
+
+  let list = projects.filter(p => {
+    if (st === 'open' && !p.open) return false;
+    if (st === 'full' && p.open) return false;
+    if (activeSkillFilters.size && ![...activeSkillFilters].every(s => p.skills.includes(s))) return false;
+    if (q) {
+      const haystack = [p.title, p.description, p.members, ...(p.skills || [])].join(' ').toLowerCase();
+      if (!haystack.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const grid = document.getElementById('project-grid');
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty">No projects match your search.</div>';
+    return;
+  }
+
+  grid.innerHTML = '';
+  list.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const skillsHtml = (p.skills || []).map(s =>
+      `<span class="skill${activeSkillFilters.has(s) ? ' match' : ''}">${s}</span>`
+    ).join('');
+
+    const spotsText = p.open
+      ? (p.spots === 'Open' ? 'Spots open' : `${p.spots} spot${p.spots === '1' ? '' : 's'} open`)
+      : 'Team full';
+
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="card-title">${escHtml(p.title)}</div>
+        <span class="badge ${p.open ? 'badge-open' : 'badge-full'}">${p.open ? 'Open' : 'Full'}</span>
+      </div>
+      ${p.description ? `<div class="card-desc">${escHtml(p.description)}</div>` : ''}
+      <div class="card-meta">Team: ${escHtml(p.members)} &nbsp;·&nbsp; ${spotsText}</div>
+      ${skillsHtml ? `<div><div class="section-label">Looking for</div><div class="skills">${skillsHtml}</div></div>` : ''}
+      <div class="card-footer">
+        ${p.contact ? `<a class="contact-link" href="mailto:${escHtml(p.contact)}">${escHtml(p.contact)}</a>` : '<span></span>'}
+        <button class="small danger" onclick="deleteProject(${p.id})">Remove</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+async function submitProject() {
+  const title = document.getElementById('f-title').value.trim();
+  const members = document.getElementById('f-members').value.trim();
+  if (!title || !members) { toast('Please fill in project name and your name.'); return; }
+
+  const spots = document.getElementById('f-spots').value;
+  try {
+    const project = await api('/api/projects', {
+      method: 'POST',
+      body: JSON.stringify({
+        title,
+        members,
+        description: document.getElementById('f-desc').value.trim(),
+        contact: document.getElementById('f-contact').value.trim(),
+        skills: [...projectSkills],
+        spots,
+        open: spots !== '0'
+      })
+    });
+    projects.unshift(project);
+    projectSkills.clear();
+    ['f-title','f-members','f-desc','f-contact'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('f-spots').value = 'Open';
+    toggleForm('project-form', 'post-btn', '+ Post a project');
+    renderProjects();
+    toast('Project posted!');
+  } catch (e) {
+    toast('Error posting project. Try again.');
+  }
+}
+
+async function deleteProject(id) {
+  if (!confirm('Remove this project listing?')) return;
+  try {
+    await api(`/api/projects/${id}`, { method: 'DELETE' });
+    projects = projects.filter(p => p.id !== id);
+    renderProjects();
+    toast('Project removed.');
+  } catch (e) {
+    toast('Error removing project.');
+  }
+}
+
+// ── Lookers ─────────────────────────────────────────────────────────────────
+
+function initials(name) {
+  return name.split(/[\s,]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+}
+
+function renderLookers() {
+  const grid = document.getElementById('looker-grid');
+  if (!lookers.length) {
+    grid.innerHTML = '<div class="empty">No students listed yet — be the first!</div>';
+    return;
+  }
+  grid.innerHTML = '';
+  lookers.forEach(l => {
+    const card = document.createElement('div');
+    card.className = 'looker-card';
+    const skillsHtml = (l.skills || []).map(s => `<span class="skill">${s}</span>`).join('');
+    card.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="avatar">${initials(l.name)}</div>
+        <div>
+          <div style="font-size:14px;font-weight:600">${escHtml(l.name)}</div>
+          ${l.contact ? `<a class="contact-link" href="mailto:${escHtml(l.contact)}">${escHtml(l.contact)}</a>` : ''}
+        </div>
+      </div>
+      ${l.bio ? `<div style="font-size:13px;color:var(--muted)">${escHtml(l.bio)}</div>` : ''}
+      ${skillsHtml ? `<div class="skills">${skillsHtml}</div>` : ''}
+      <div style="text-align:right">
+        <button class="small danger" onclick="deleteLooker(${l.id})">Remove</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+async function submitLooker() {
+  const name = document.getElementById('lf-name').value.trim();
+  if (!name) { toast('Please enter your name.'); return; }
+  try {
+    const looker = await api('/api/lookers', {
+      method: 'POST',
+      body: JSON.stringify({
+        name,
+        contact: document.getElementById('lf-contact').value.trim(),
+        skills: [...lookerSkills],
+        bio: document.getElementById('lf-bio').value.trim()
+      })
+    });
+    lookers.unshift(looker);
+    lookerSkills.clear();
+    ['lf-name','lf-contact','lf-bio'].forEach(id => document.getElementById(id).value = '');
+    toggleForm('looker-form', 'looker-btn', "+ I'm looking for a group");
+    renderLookers();
+    toast('Added! Groups can now find you.');
+  } catch (e) {
+    toast('Error. Try again.');
+  }
+}
+
+async function deleteLooker(id) {
+  if (!confirm('Remove your listing?')) return;
+  try {
+    await api(`/api/lookers/${id}`, { method: 'DELETE' });
+    lookers = lookers.filter(l => l.id !== id);
+    renderLookers();
+    toast('Listing removed.');
+  } catch (e) {
+    toast('Error removing listing.');
+  }
+}
+
+// ── Utils ────────────────────────────────────────────────────────────────────
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+loadAll();
+</script>
+</body>
+</html>
